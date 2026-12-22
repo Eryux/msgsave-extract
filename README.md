@@ -1,41 +1,60 @@
-# MS Game - Save Extractor
+# MS Game - Save Explorer
 
-**MS Game Save Extractor** is a console app to **find**, **list** and **copy** the saves of your Microsoft Store or Game Pass games. The app contain a single executable and should work on any version of **Windows 10** and **Windows 11** with `.NET Runtime 6` installed.
+**MS Game Save Explorer** (`gpsave`) is a console app to **find**, **list**, and **copy** the saves of your Microsoft Store or Game Pass games. The app is distributed as a single executable and should work on any version of **Windows 10** and **Windows 11** with **.NET Runtime 10** installed.
 
-**This app alone doesn't allow to export game save from Microsoft platform to another platform like Steam or Epic etc. For more information about this topic read the answer to the [FAQS: Is it possible to import save in another platform like Steam or Epic ?](#is-it-possible-to-import-save-in-another-platform-like-steam-or-epic-)**.
+**This app alone does not allow you to transfer a game save from the Microsoft platform to another platform like Steam or Epic. For more information about this topic, read the answer in the [FAQs: Is it possible to import a save into another platform like Steam or Epic?](#is-it-possible-to-import-a-save-into-another-platform-like-steam-or-epic).**
 
-- **To download and use the app read [Usage](#usage) section**.
-- If you encouter **troubleshooting** using the app read the [FAQs](#faqs) first and if you can't find your answer, use the [issues](https://github.com/Eryux/msgsave-extract/issues) section.
-- Informations needed **to build** the app are in [Build and development](#build-and-development) section.
-- For library usage, see [Using library gpsave-lib in your project](#using-library-gpsave-lib-in-your-project) section and the [library documentation](./docs/gpsave-lib.md).
+- **To download and use the app, read the [Usage](#usage) section.**
+- If you encounter **issues** while using the app, read the [FAQs](#faqs) first. If you can't find an answer, open an issue in the [issues](https://github.com/Eryux/gpsave/issues) section.
+- Information needed **to build** the app is in the [Build and development](#build-and-development) section.
+- For library usage, see the [Using the `gpsave-lib` library in your project](#using-the-gpsave-lib-library-in-your-project) section and the [library documentation](./docs/gpsave-lib.md).
 
-The solution also include a separated library project containing usefull classes, methods and structs for reading game's save index and containers files if you want to write your own app.
+The solution also includes a separate library project (`gpsave-lib`) containing useful classes, methods, and structs for reading game save indexes and container files if you want to write your own app.
 
 
 ## Usage
 
-- Go to the [Release section](https://github.com/Eryux/msgsave-extract/releases) and download the latest release of the app corresponding to your OS version.
-- Unzip the downloaded archive file on your computer.
-- Enter the folder obtained by unzipping the archive. You must have two files: `gpsave.exe` and `knowngames.json`.
-- Open a terminal in the folder where `gpsave.exe` is located (`Shift+right click > Open PowerShell window here`).
-- Run `gpsave.exe [command] [options]` in your terminal with the commands below.
+- Go to the [Releases section](https://github.com/Eryux/gpsave/releases) and download the latest release matching your OS architecture.
+- Unzip the downloaded archive on your computer.
+- Open a terminal in the folder where `gpsave.exe` is located (`Shift + right click > Open PowerShell window here`).
+- Run `gpsave.exe` directly to start **interactive mode**, or run `gpsave.exe [command] [options]` with one of the commands below.
 
-*If the app doesn't start, be sure to have `.NET Runtime 6` installed on your system. Otherwise, you can [download the runtime](https://dotnet.microsoft.com/en-us/download/dotnet/6.0) and install it on your system.*
+*If the app doesn't start, make sure you have **.NET Runtime 10** installed on your system. Otherwise, you can [download the runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and install it.*
+
+
+### Interactive mode
+
+If you run `gpsave.exe` without any subcommand (or with only `--nocolor`), the app starts in interactive mode:
+
+```text
+.\gpsave.exe
+```
+
+```text
+gpsave> list-app --offline
+gpsave> find-saves -a "TUNIC"
+gpsave> help
+gpsave> quit
+```
+
+- Enter any command and its options normally, then press **Enter**.
+- Wrap arguments containing spaces (such as game names or folder paths) in double quotes (`"..."`) or single quotes (`'...'`).
+- Type `help` or `?` to display the list of available commands and options.
+- Type `quit` or `exit`, or press `Ctrl+C`, to close the program.
 
 
 ### Commands
 
-List and explanation of availables commands for the app :
+Available commands:
 
-#### list-app : List games and apps installed on your system
+#### `list-app`: List installed games and applications on your system
 
-```
+```text
 .\gpsave.exe list-app [options]
 ```
-```
-.\gpsave.exe list-app
 
-Installed games -
+```text
+.\gpsave.exe list-app
 
 [Stardew Valley] ConcernedApe.StardewValleyPC_0c8vynj4cqe4e
 [TUNIC] Finji.TUNIC_tys0ffscxatjj
@@ -44,194 +63,175 @@ Installed games -
 
 | Option | Description |
 | --- | --- |
-| --all | Display unknown games or apps. Without this option, only games or apps listed in `knowngames.json` file will be displayed. |
+| `--all` | List all applications, not only games. |
+| `--offline` | Offline mode. Does not make requests to retrieve game information. |
+| `--no-index` | Do not store or use data from `indexes.db`. |
+
+The value in `[]` is the product name on the Microsoft Store, followed by the package name. For unknown apps, `*` is displayed instead of the product name.
 
 
-Result in `[]` is the app name on Microsoft Store and the part after is the package name. For unknown app, only the package name will be written.
+#### `find-saves`: List saves from a game or application
 
-
-#### find-saves : List saves of a game or an app
-
-```
+```text
 .\gpsave.exe find-saves [options]
 ```
-```
+
+```text
 .\gpsave.exe find-saves -a "TUNIC"
 
-Find 1 for Finji.TUNIC_tys0ffscxatjj
----
-Name: TunicSaves
-Created: 09/12/2023 16:35:03.0
+Search package: "TUNIC"... Finji.TUNIC_tys0ffscxatjj
+Retrieving saves... 1 found(s)
+
+Save: TunicSaves
+Date: 09/12/2023 16:35:03.0
 Folder: D2A4F50FD3FF46709C9BB77A039D1192
 ```
 
 | Option | Description |
 | --- | --- |
-| -a, --app <app-name or package name> | Game or app to list or export saves |
+| `-a, --app <app-name or package-name>` | Game or application name. |
 
 
-#### export : Copy and export save from a game/app to a folder
+#### `export`: Copy a save from a game or application to a folder
 
-```
+```text
 .\gpsave.exe export [options]
 ```
-```
+
+```text
 .\gpsave.exe export -a "TUNIC" -s D2A4F50FD3FF46709C9BB77A039D1192 -o .
 
 2 file(s) copied.
-
-20231209_043503_TunicSaves
-|   PLAYERPREFS
-|   SAVEDATA
 ```
 
 | Option | Description |
 | --- | --- |
-| -a, --app <app-name or package name> | Game or app to list or export saves |
-| -s, --save <save> | Folder name of a save to export from game or app |
-| -o, --output-dir <path> | Destination folder where exported save will be copied |
+| `-a, --app <app-name or package-name>` | Game or application name. |
+| `-s, --save <save>` | Folder name of the save to copy. Use `find-saves` to list saves and folders. |
+| `-o, --output-dir <path>` | Directory where saves will be copied. |
 
 
-#### export-all : Copy and export all save from a game/app to a folder
+#### `export-all`: Copy all saves from a game or application to a folder
 
-```
+```text
 .\gpsave.exe export-all [options]
 ```
-```
+
+```text
 .\gpsave.exe export-all -a "Stardew Valley" -o .
 
 4 file(s) copied.
-
-20240105_093250_Doe_364163358
-|   SaveData
-|   SaveGameInfo
-20240118_113808_La_364164461
-|   SaveData
-|   SaveGameInfo
 ```
 
 | Option | Description |
 | --- | --- |
-| -a, --app <app-name or package name> | Game or app to list or export saves |
-| -o, --output-dir <path> | Destination folder where exported save will be copied |
+| `-a, --app <app-name or package-name>` | Game or application name. |
+| `-o, --output-dir <path>` | Directory where saves will be copied. |
 
 
-#### help : Show help and usage information
+#### `help`: Show help and usage information
 
-```
+```text
 .\gpsave.exe -h
 .\gpsave.exe [command] -h
 ```
-```
+
+```text
 Description:
-  Find and export your Game Pass saves.
+  Browse & export your game saves installed from Xbox or Microsoft Store.
 
 Usage:
   gpsave [command] [options]
 
 Options:
-  --nocolor                      Keep default text color in terminal
-  -a, --app <app>                Game or app to list or export saves
-  -o, --output-dir <output-dir>  Destination folder where exported save will be copied
-  --version                      Show version information
-  -?, -h, --help                 Show help and usage information
+  --nocolor       Disable colored console output.
+  -?, -h, --help  Show help and usage information
+  --version       Show version information
 
 Commands:
-  list-app    List games and apps installed on this system
-  find-saves  List saves of a game or an app
-  export      Copy and export save from a game/app to a folder
-  export-all  Copy and export all save from a game/app to a folder
+  list-app    List installed games/applications on the system.
+  find-saves  List saves from a game or application.
+  export      Copy save from a game or application.
+  export-all  Copy all saves from a game or application.
 ```
 
 
 ### Global options
 
-Global options can be use with all commands.
+Global options can be used with all commands (and in interactive mode).
 
 | Option | Description |
 | --- | --- |
-| --nocolor | Keep default text color in terminal |
-| -?, -h, --help | Show help and usage information |
+| `--nocolor` | Disable colored console output. |
+| `-?, -h, --help` | Show help and usage information. |
+| `--version` | Show version information. |
 
 ---
 
 ## FAQs
 
-### Will it work if my game is appear unknown in app ?
+### Will it work if my game appears as unknown in the app?
 
-It might, give it a test. Known games came from Microsoft Game Pass catalog for PC and then saved in `knowngames.json`. So if your game or app is installed outside of Game Pass app (like directly from Microsoft store) or if the game release date is newer that our last update of `knowngames.json` the game will appear unknown in the list but it might be compatible.
-
-
-### Game is known but is not supported by the app, why ?
-
-Known games are all games in Microsoft Game Pass catalog for PC whether or not they work with the app. It seems that all games featuring **Xbox cloud saves** should be compatible,  others might use their own save methods.
+It might—give it a try. Product metadata is fetched online and cached locally in `indexes.db` when running `list-app`. If a game is not found online (or if you run with `--offline`), it will appear as unknown in the list, though it may still be compatible.
 
 
-### Is it possible to import save in another platform like Steam or Epic ?
+### A game is listed, but it is not supported by the app. Why?
 
-It will really depend of the game. Sometimes you will just need to rename the exported save files with the right name and extension then copy it in the save folder of the game on another platform and it will work without any problem but for other game it will require some extra step or a complete re-writting of the save. So if you want to import your save on another platform, try to find out how save works for your game then, give it a try. If it work or not we will be happy to heard about it ;)
+Not every installed game uses the same save format. In general, games featuring **Xbox cloud saves** should be compatible, while others may use their own custom save methods.
 
 
-### Can I (re-)import save in a game on Microsoft platform ?
+### Is it possible to import a save into another platform like Steam or Epic?
 
-You can re-import an exported save back in your game by overwriting an existing one. To do thisn, follows these steps:
-- Use [list-app](#commands) to get the package name of your game then open your file browser,
-- Go to `%AppLocalData%\Packages\<package_name>\SystemAppData\wgs` and locate the folder with a file named `containers.index` inside.
-- Use the command [find-saves](#commands) to list save folders and their name then open a folder the same "type" as the save you want to import.
-- Rename your exported save files to match the name of save file in save folder, you can try to match them by looking at file size or opening the `container.x` file with a hex editor.
+It really depends on the game. Sometimes you only need to rename the exported save files with the right name and extension and copy them into the game's save folder on the other platform. For other games, extra steps or rewriting the save file may be required. If you want to import your save on another platform, check how saves work for your specific game and give it a try. Whether it works or not, we'd be happy to hear about it ;)
 
-Importing a new save into a game is technically possible but it will require to edit the `containers.index` file and create a `container.x` to add a new save entry. And since save files is game dependent we can't program a generic method to automate this process.
+
+### Can I (re-)import a save into a game on the Microsoft platform?
+
+You can re-import an exported save back into your game by overwriting an existing one. To do this, follow these steps:
+- Use [`list-app`](#commands) to get the package name of your game, then open your file explorer.
+- Go to `%LOCALAPPDATA%\Packages\<package_name>\SystemAppData\wgs` and locate the folder containing a file named `containers.index`.
+- Use the [`find-saves`](#commands) command to list save folders and their names, then open a folder of the same type as the save you want to import.
+- Rename your exported save files to match the names of the save files in that folder (you can compare file sizes or inspect the `container.x` file with a hex editor).
+
+Importing a brand-new save into a game is technically possible, but it requires editing `containers.index` and creating a new `container.x` entry. Since save files are game-dependent, there is no generic way to automate this process.
 
 ---
 
 ## Build and development
 
-The project is made with **Visual Studio 2022** and **.NET Core 6**. If you want to build your own version of the app, both are required.
+The project targets **.NET 10**. To build your own version of the app, install the **.NET 10 SDK** (and optionally Visual Studio).
 
-- Clone the repository on your computer then open the solution file (`.sln`) with Visual Studio.
+- Clone the repository to your computer and open the solution file (`.sln`) with Visual Studio, or use the `dotnet` CLI.
 
-*In the solution you will find two project, `gpsave` and `gpsave-lib`. `gpsave` is the command line tool and `gpsave-lib` is a set of classes and methods to read save file index and container. To build the command line tool you will also need to build the library.*
+*In the solution, you will find two projects: `gpsave` and `gpsave-lib`. `gpsave` is the command-line tool and `gpsave-lib` is a set of classes and methods for reading save file indexes and containers. Building the command-line tool builds the library automatically.*
 
-- Retrieve the NuGet packages required for `gpsave` project then `right click` on the solution and click on `Generate the solution` to build both the command line tool and the library.
+- Restore the NuGet packages and build the solution (`Build > Build Solution` in Visual Studio, or `dotnet build`).
+- *(Optional)* To publish a single executable without separate `.dll` files, right-click the `gpsave` project and select **Publish**, choose your target runtime (e.g., `win-x64` or `win-x86`), and click **Publish**.
 
-- (optional) If you only want a single executable for the command line tool without the `.dll` file then `right click` on the project `gpsave` and select `Publish`. It will open the publishing window, in this window select your architecture target between `win-x86` and `win-x64` then click and `Publish`.
+### Using the `gpsave-lib` library in your project
 
-- Finaly copy the file `knowngames.json` next to the command line executable. You can also generate your own `knowgames.json` with the command line tool, see [Update known game catalog](#update-known-game-catalog).
-
-### Using library gpsave-lib in your project
-
-The solution include a project named `gpsave-lib`. Its a .NET Core 6 library containing most of the classes and methods used in the command line tool to read index and container (save) from Microsoft apps. This library can be built and used in other C# project. If you want to know more of how to use the library, check the [documentation](./docs/gpsave-lib.md).
-
-### Update known game catalog
-
-The known games for command line tool are saved in the `knowngames.json` file alongside the executable. This file can be updated or created with the command line tool using the command `update-games`.
-```
-gpsave.exe update-games
-```
-This command will use the Xbox website API to retrieve the catalog of Game Pass PC then retrieve the game data for each game in the catalog. To avoid spamming the API a delay of 1.5 seconds is set between each game data request. Generating entierely the `knowngames.json` will take a dozen of minutes and almost 500 HTTP requests.
-
-If the `knowngames.json` file already exists, only game data that are not already present in the file will be fetch through the API.
-
+The solution includes a project named `gpsave-lib`. It is a .NET 10 library containing the core classes and methods used by the command-line tool to read indexes and save containers from Microsoft Store and Game Pass apps. This library can be built and used in other C# projects. For more information, check the [documentation](./docs/gpsave-lib.md).
 
 ### Dependencies
 
-- .NET Core 6 - [dotnet.microsoft.com](https://dotnet.microsoft.com/en-us/download/dotnet/6.0)
+- .NET 10 - [dotnet.microsoft.com](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
 - System.CommandLine - [github.com/dotnet/command-line-api](https://github.com/dotnet/command-line-api)
-- Json.NET - [www.newtonsoft.com/json](https://www.newtonsoft.com/json)
+- Json.NET (`Newtonsoft.Json`) - [www.newtonsoft.com/json](https://www.newtonsoft.com/json)
+- Microsoft.Data.Sqlite - [learn.microsoft.com/dotnet/standard/data/sqlite](https://learn.microsoft.com/dotnet/standard/data/sqlite)
 
 
 ## Contributing
 
-Contributing is always welcome. 
-If you want to help on this project by contributing on its developement, by reporting bugs, errors or mistakes or simply by giving your feedback, use the [issues section](https://github.com/Eryux/msgsave-extract/issues).
+Contributions are always welcome!
+If you want to help with development, report bugs, flag mistakes, or share feedback, please use the [issues section](https://github.com/Eryux/gpsave/issues).
 
 
 ## See also
 
-- Good post and r-e work on Game Pass save by [@snoozbuster](https://github.com/snoozbuster): https://github.com/goatfungus/NMSSaveEditor/issues/306.
-- A python tool that quite do the same thing but more focused on exporting save from Game Pass to another platform like Steam or Epic: [XGP-save-extractor](https://github.com/Z1ni/XGP-save-extractor)
+- Great post and reverse-engineering work on Game Pass saves by [@snoozbuster](https://github.com/snoozbuster): https://github.com/goatfungus/NMSSaveEditor/issues/306
+- A Python tool with a similar purpose, focused more on exporting saves from Game Pass to other platforms like Steam or Epic: [XGP-save-extractor](https://github.com/Z1ni/XGP-save-extractor)
 
 
 ## License
 
-This project and app are distributed under **MIT License**. See [LICENSE](LICENSE) file for more information.
+This project is distributed under the **MIT License**. See the [LICENSE](LICENSE) file for more information.
